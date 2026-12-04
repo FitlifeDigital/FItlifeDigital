@@ -1,0 +1,102 @@
+@page "/"
+@page "/trainer"
+@page "/member"
+@page "/login"
+@implements IDisposable
+@inject FitLifeStateService State
+@inject NavigationManager Nav
+
+<div class="demo-topbar">
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+        <span class="font-display" style="font-size:16px; letter-spacing:0.04em; color:#FFFFFF;">
+            <span style="color:var(--puls);">FITLIFE</span> DIGITAL · POC
+        </span>
+        <span style="color:#A89C94;">|</span>
+        <span style="display:inline-flex; align-items:center; gap:5px;">
+            <span class="status-dot @(State.MemberServiceLive ? "live" : "sim")"></span>
+            MemberService: <strong>@(State.MemberServiceLive ? "Live (PostgreSQL :5057)" : "Offline fallback")</strong>
+        </span>
+        <span style="display:inline-flex; align-items:center; gap:5px;">
+            <span class="status-dot @(State.IdentityServiceLive ? "live" : "sim")"></span>
+            IdentityService: <strong>@(State.IdentityServiceLive ? "Live (:5255)" : "Dev-JWT klar")</strong>
+        </span>
+    </div>
+
+    <div class="demo-mode-pills">
+        <button type="button" class="demo-pill @(State.CurrentViewMode == DemoViewMode.SplitScreen ? "active" : "")"
+                @onclick="() => State.SetViewMode(DemoViewMode.SplitScreen)">
+            Split-Screen (Live Demo)
+        </button>
+        <button type="button" class="demo-pill @(State.CurrentViewMode == DemoViewMode.TrainerPortal ? "active" : "")"
+                @onclick="() => State.SetViewMode(DemoViewMode.TrainerPortal)">
+            Trænerportal (Web)
+        </button>
+        <button type="button" class="demo-pill @(State.CurrentViewMode == DemoViewMode.MemberApp ? "active" : "")"
+                @onclick="() => State.SetViewMode(DemoViewMode.MemberApp)">
+            Medlemsapp (Mobil)
+        </button>
+        <button type="button" class="demo-pill @(State.CurrentViewMode == DemoViewMode.Login ? "active" : "")"
+                @onclick="() => State.SetViewMode(DemoViewMode.Login)">
+            Login (JWT)
+        </button>
+        <button type="button" class="demo-pill" title="Nulstil skub og genstartsstatus til ny demo"
+                @onclick="State.ResetDemoFlow">
+            ↻ Nulstil flow
+        </button>
+    </div>
+</div>
+
+@if (State.CurrentViewMode == DemoViewMode.SplitScreen)
+{
+    <div class="split-stage">
+        <div>
+            <div style="font-size:12px; font-weight:600; color:var(--espresso-muted); margin:0 0 8px 8px; display:flex; justify-content:space-between;">
+                <span>Medlemsapp (mobil) — Theis</span>
+                <span style="color:var(--puls);">Synkroniseret live</span>
+            </div>
+            <MemberAppView />
+        </div>
+        <div style="min-width:0; width:100%;">
+            <div style="font-size:12px; font-weight:600; color:var(--espresso-muted); margin:0 0 8px 4px;">
+                Trænerportal (web) — Sara Holm
+            </div>
+            <TrainerPortalView />
+        </div>
+    </div>
+}
+else if (State.CurrentViewMode == DemoViewMode.TrainerPortal)
+{
+    <div style="max-width:1280px; margin:20px auto; padding:0 20px;">
+        <TrainerPortalView />
+    </div>
+}
+else if (State.CurrentViewMode == DemoViewMode.MemberApp)
+{
+    <div style="display:flex; justify-content:center; padding:24px 16px;">
+        <MemberAppView />
+    </div>
+}
+else
+{
+    <div style="max-width:480px; margin:40px auto; padding:0 16px;">
+        <LoginView />
+    </div>
+}
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        State.OnChange += HandleStateChanged;
+
+        var uri = new Uri(Nav.Uri).AbsolutePath.ToLowerInvariant();
+        if (uri == "/trainer") State.SetViewMode(DemoViewMode.TrainerPortal);
+        else if (uri == "/member") State.SetViewMode(DemoViewMode.MemberApp);
+        else if (uri == "/login") State.SetViewMode(DemoViewMode.Login);
+
+        await State.RefreshFromServicesAsync();
+    }
+
+    private void HandleStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.OnChange -= HandleStateChanged;
+}
