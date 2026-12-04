@@ -1,0 +1,380 @@
+@implements IDisposable
+@inject FitLifeStateService State
+
+<div class="portal-shell">
+    <!-- Venstre Espresso-sidebar -->
+    <aside class="portal-sidebar">
+        <div>
+            <div style="display:flex; align-items:baseline; gap:7px; padding:4px 10px 24px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:translateY(3px);">
+                    <circle cx="15" cy="4" r="2"></circle>
+                    <path d="M10.5 9.5 7 12l2.5 3.5"></path>
+                    <path d="m11 10 4 2 3-2"></path>
+                    <path d="m14 12-2.5 5.5L8 21"></path>
+                    <path d="m13 15 3.5 2.5L18 21"></path>
+                </svg>
+                <span class="font-display" style="font-size:21px; color:#FFFFFF;">FITLIFE<span style="color:var(--puls);">.</span></span>
+                <span style="font-size:10px; font-weight:700; letter-spacing:0.08em; color:#B7ACA4;">TRÆNER</span>
+            </div>
+
+            <nav>
+                <button type="button" class="nav-item @(activeNav == "overview" ? "active" : "")" @onclick='() => activeNav = "overview"'>
+                    <span style="display:inline-flex; align-items:center; gap:9px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                        Overblik
+                    </span>
+                </button>
+                <button type="button" class="nav-item @(activeNav == "clients" ? "active" : "")" @onclick='() => activeNav = "clients"'>
+                    <span style="display:inline-flex; align-items:center; gap:9px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        Mine kunder
+                    </span>
+                </button>
+                <button type="button" class="nav-item @(activeNav == "calendar" ? "active" : "")" @onclick='() => activeNav = "calendar"'>
+                    <span style="display:inline-flex; align-items:center; gap:9px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        Kalender
+                    </span>
+                </button>
+                <button type="button" class="nav-item @(activeNav == "messages" ? "active" : "")" @onclick='() => activeNav = "messages"'>
+                    <span style="display:inline-flex; align-items:center; gap:9px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        Beskeder
+                    </span>
+                    <span class="badge-puls">2</span>
+                </button>
+                <button type="button" class="nav-item @(activeNav == "plans" ? "active" : "")" @onclick='() => activeNav = "plans"'>
+                    <span style="display:inline-flex; align-items:center; gap:9px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        Træningsplaner
+                    </span>
+                </button>
+            </nav>
+        </div>
+
+        <div style="background:rgba(255,255,255,0.06); border-radius:12px; padding:10px 12px; display:flex; align-items:center; gap:10px;">
+            <div class="avatar-circle orange" style="width:32px; height:32px; font-size:12px;">SH</div>
+            <div style="min-width:0;">
+                <div style="font-size:12px; font-weight:700; color:#FFFFFF;">Sara Holm</div>
+                <div style="font-size:11px; color:#B7ACA4; line-height:1.25;">Personlig træner · Brabrand</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Hovedområde -->
+    <main class="portal-main">
+        <!-- Header -->
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px;">
+            <div>
+                <div style="font-size:12px; color:var(--espresso-muted); margin-bottom:2px;">Torsdag 26. november</div>
+                <h1 class="font-display" style="font-size:34px; margin:0; color:var(--espresso);">GODMORGEN, SARA</h1>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+                <input class="search-input" placeholder="Søg kunde..." @bind="searchQuery" @bind:event="oninput" />
+                <div style="width:36px; height:36px; border-radius:10px; background:var(--surface); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; position:relative;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    <span style="width:7px; height:7px; border-radius:50%; background:var(--puls); position:absolute; top:7px; right:8px;"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Master-Detail Grid -->
+        <div class="portal-grid">
+            <!-- Venstre kolonne: Trænger til et skub + Dagens pas -->
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                <section class="fl-card">
+                    <div class="font-display" style="font-size:17px; color:var(--espresso); margin-bottom:2px;">TRÆNGER TIL ET SKUB</div>
+                    <div style="font-size:20px; font-weight:700; margin-bottom:6px;">@State.NeedsNudgeCount har brug for dig</div>
+                    <p style="margin:0 0 6px; font-size:12.5px; color:var(--espresso-muted);">
+                        Systemet opdager dem, der ikke har trænet i 14 dage – i centret, hjemme eller ude. Du beslutter, hvad der sker.
+                    </p>
+                    <div style="font-size:11.5px; color:var(--espresso-muted); display:flex; align-items:center; gap:5px; margin-bottom:12px;">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        Du ser kun dine egne medlemmer (JWT TrainerId-kontrol)
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:4px;">
+                        @foreach (var item in FilteredCases)
+                        {
+                            var isSelected = item.MemberId == selectedMemberId;
+                            <button type="button" class="nudge-row @(isSelected ? "selected" : "")"
+                                    @onclick="() => SelectMember(item)">
+                                <div style="display:flex; align-items:center; gap:11px; min-width:0;">
+                                    <div class="avatar-circle @(isSelected ? "orange" : "")">@item.Initials</div>
+                                    <div style="min-width:0;">
+                                        <div style="font-weight:700; font-size:13.5px; color:var(--espresso);">@item.FullName</div>
+                                        <div style="font-size:12px; color:var(--espresso-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                                            @item.InactiveDays dage uden aktivitet · @item.ReasonSummary
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                    @if (item.Status == "Ny")
+                                    {
+                                        <span class="badge-puls">Ny</span>
+                                    }
+                                    else if (item.Status == "Genstartet")
+                                    {
+                                        <span class="badge-muted" style="background:var(--sage-soft); color:var(--sage-text);">Genstartet</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-muted">@item.Status</span>
+                                    }
+                                    <span style="color:var(--espresso-muted); font-size:14px;">›</span>
+                                </div>
+                            </button>
+                        }
+                    </div>
+                </section>
+
+                <section class="fl-card">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+                        <span class="font-display" style="font-size:17px;">DAGENS PAS</span>
+                        <span style="font-size:12px; color:var(--puls); font-weight:600; text-decoration:underline; cursor:pointer;">Se kalender</span>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        @foreach (var s in State.TodaySessions)
+                        {
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:8px; border-bottom:1px solid var(--kridt-subtle);">
+                                <div style="display:flex; align-items:center; gap:14px;">
+                                    <span class="font-display" style="font-size:16px; width:40px; color:@(s.IsLiveNow ? "var(--espresso)" : "var(--espresso-muted)");">@s.Time</span>
+                                    <div>
+                                        <div style="font-weight:600; font-size:13px;">@s.MemberName</div>
+                                        <div style="font-size:11.5px; color:var(--espresso-muted);">@s.WorkoutType</div>
+                                    </div>
+                                </div>
+                                @if (s.IsLiveNow)
+                                {
+                                    <span class="badge-puls">@s.BadgeText</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-muted">@s.BadgeText</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                </section>
+            </div>
+
+            <!-- Højre kolonne: Detaljekort for valgt medlem -->
+            @if (SelectedCase is not null)
+            {
+                <section class="fl-card" style="padding:22px;">
+                    <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <div class="avatar-circle" style="width:42px; height:42px; font-size:15px;">@SelectedCase.Initials</div>
+                            <div>
+                                <div style="font-size:19px; font-weight:700;">@SelectedCase.FullName</div>
+                                <div style="font-size:12px; color:var(--espresso-muted); max-width:310px;">@SelectedCase.MemberSince</div>
+                            </div>
+                        </div>
+
+                        <div style="text-align:right; flex-shrink:0;">
+                            <div class="font-display" style="font-size:38px; line-height:0.95;">@SelectedCase.InactiveDays</div>
+                            <div style="font-size:10px; font-weight:700; letter-spacing:0.06em; color:var(--espresso-muted); margin-top:2px;">DAGE UDEN AKTIVITET</div>
+                        </div>
+                    </div>
+
+                    <!-- 6-ugers søjlediagram -->
+                    <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:600; color:var(--espresso-muted); letter-spacing:0.04em;">
+                        <span>PAS PR. UGE · SENESTE 6 UGER</span>
+                        <span>Mål: 4 pas</span>
+                    </div>
+
+                    @if (SelectedCase.HasConsent)
+                    {
+                        <div class="barchart-grid">
+                            @for (var i = 0; i < SelectedCase.WeeklyWorkouts.Length; i++)
+                            {
+                                var count = SelectedCase.WeeklyWorkouts[i];
+                                var weekNo = 43 + i;
+                                <div class="bar-col">
+                                    <span style="font-size:12px; font-weight:700;">@count</span>
+                                    @if (count > 0)
+                                    {
+                                        <div class="bar-fill" style="height:@(count * 22)px;"></div>
+                                    }
+                                    else
+                                    {
+                                        <div class="bar-zero"></div>
+                                    }
+                                    <span style="font-size:10.5px; color:var(--espresso-muted); font-weight:600;">UGE @weekNo</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="margin:14px 0; padding:18px; border-radius:12px; background:var(--kridt); border:1px dashed var(--border); text-align:center; font-size:12.5px; color:var(--espresso-muted);">
+                            <strong>Aktivitets- og urdata er skjult (Princip 3: Sikkerhed og samtykke først).</strong><br />
+                            @SelectedCase.FullName har trukket eller endnu ikke givet samtykke i medlemsappen.
+                        </div>
+                    }
+
+                    <!-- 3 infobokse -->
+                    <div class="info-tiles-3" style="margin-top:16px; margin-bottom:18px;">
+                        <div class="info-tile">
+                            <div style="font-size:10px; font-weight:700; letter-spacing:0.05em; color:var(--espresso-muted); margin-bottom:4px;">SIDSTE PAS</div>
+                            <div style="font-size:12.5px; font-weight:700;">@SelectedCase.LastWorkoutText</div>
+                        </div>
+                        <div class="info-tile">
+                            <div style="font-size:10px; font-weight:700; letter-spacing:0.05em; color:var(--espresso-muted); margin-bottom:4px;">DATA FRA</div>
+                            <div style="font-size:12.5px; font-weight:700;">
+                                @(SelectedCase.HasConsent ? "App, ur og PT" : "Kun PT i centret")
+                            </div>
+                        </div>
+                        <div class="info-tile">
+                            <div style="font-size:10px; font-weight:700; letter-spacing:0.05em; color:var(--espresso-muted); margin-bottom:4px;">SAMTYKKE</div>
+                            <div style="font-size:12.5px; font-weight:700; display:flex; align-items:center; gap:5px;">
+                                <span class="status-dot @(SelectedCase.HasConsent ? "live" : "sim")"></span>
+                                @(SelectedCase.HasConsent ? "Deler urdata" : "Ikke givet")
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Handlingsknapper -->
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <button type="button" class="btn-puls" style="font-size:15px; padding:11px 12px; white-space:nowrap;" @onclick="OpenNudgeComposer">
+                            SKRIV TIL @FirstName(SelectedCase.FullName).ToUpperInvariant()
+                        </button>
+                        <button type="button" class="btn-outline-espresso" style="font-size:14.5px; padding:10px 12px; white-space:nowrap;" @onclick="SendQuickRestartProposalAsync">
+                            LAV GENSTARTSUGE
+                        </button>
+                    </div>
+
+                    <!-- Personlig skub-formular (Jenny Davis: Demand - kræver aktiv godkendelse og tekst) -->
+                    @if (showComposer)
+                    {
+                        <div style="margin-top:16px; padding:14px; border-radius:14px; background:var(--puls-soft); border:1px solid var(--puls-border);">
+                            <div style="font-size:12px; font-weight:700; margin-bottom:6px; display:flex; justify-content:space-between;">
+                                <span>Personligt skub til @SelectedCase.FullName (Mennesket før skærmen)</span>
+                                <button type="button" style="background:none; border:none; cursor:pointer; font-size:12px; color:var(--espresso-muted);" @onclick="() => showComposer = false">Luk ✕</button>
+                            </div>
+                            <textarea class="nudge-textarea" rows="3" @bind="draftMessage" @bind:event="oninput"
+                                      placeholder="Skriv en personlig, opmuntrende besked..."></textarea>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:10px;">
+                                <span style="font-size:11.5px; color:var(--espresso-muted);">Ingen automatiske rykkere – sendes først ved dit klik.</span>
+                                <button type="button" class="btn-puls" style="width:auto; padding:9px 18px; font-size:14px;"
+                                        disabled="@string.IsNullOrWhiteSpace(draftMessage)"
+                                        @onclick="ConfirmSendNudgeAsync">
+                                    SEND SKUB NU
+                                </button>
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(confirmationToast))
+                    {
+                        <div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--sage-soft); color:var(--sage-text); font-size:12.5px; font-weight:600;">
+                            @confirmationToast
+                        </div>
+                    }
+                </section>
+            }
+        </div>
+
+        <!-- Nederste 4 KPI-kort -->
+        <div class="kpi-grid">
+            <div class="fl-card">
+                <div style="font-size:10.5px; font-weight:700; letter-spacing:0.05em; color:var(--espresso-muted);">MINE KUNDER</div>
+                <div class="font-display" style="font-size:36px; margin:4px 0;">24</div>
+                <div style="font-size:12px; color:var(--espresso-muted);">+2 denne måned</div>
+            </div>
+
+            <div class="espresso-card" style="padding:16px;">
+                <div style="font-size:10.5px; font-weight:700; letter-spacing:0.05em; color:var(--puls);">TRÆNGER TIL ET SKUB</div>
+                <div class="font-display" style="font-size:36px; margin:4px 0; color:#FFFFFF;">@State.NeedsNudgeCount</div>
+                <div style="font-size:12px; color:#D7CCC4;">Ingen aktivitet i 14+ dage</div>
+            </div>
+
+            <div class="fl-card">
+                <div style="font-size:10.5px; font-weight:700; letter-spacing:0.05em; color:var(--espresso-muted);">PAS I DAG</div>
+                <div class="font-display" style="font-size:36px; margin:4px 0;">4</div>
+                <div style="font-size:12px; color:var(--espresso-muted);">Næste kl. 12.30</div>
+            </div>
+
+            <div class="fl-card">
+                <div style="font-size:10.5px; font-weight:700; letter-spacing:0.05em; color:var(--espresso-muted);">KOM IGEN EFTER SKUB</div>
+                <div class="font-display" style="font-size:36px; margin:4px 0;">
+                    @State.ReturnedAfterNudgeCount <span style="font-size:22px; color:var(--espresso-muted);">AF 3</span>
+                </div>
+                <div style="font-size:12px; color:var(--espresso-muted);">i november</div>
+            </div>
+        </div>
+    </main>
+</div>
+
+@code {
+    private string activeNav = "overview";
+    private string searchQuery = "";
+    private Guid selectedMemberId = FitLifeStateService.TheisMemberId;
+    private bool showComposer;
+    private string draftMessage = "";
+    private string? confirmationToast;
+
+    private IEnumerable<InactiveCaseItem> FilteredCases =>
+        string.IsNullOrWhiteSpace(searchQuery)
+            ? State.InactiveCases
+            : State.InactiveCases.Where(c => c.FullName.Contains(searchQuery, StringComparison.OrdinalIgnoreCase));
+
+    private InactiveCaseItem? SelectedCase =>
+        State.InactiveCases.FirstOrDefault(c => c.MemberId == selectedMemberId) ?? State.InactiveCases.FirstOrDefault();
+
+    protected override void OnInitialized()
+    {
+        State.OnChange += HandleStateChanged;
+    }
+
+    private void SelectMember(InactiveCaseItem item)
+    {
+        selectedMemberId = item.MemberId;
+        showComposer = false;
+        confirmationToast = null;
+    }
+
+    private void OpenNudgeComposer()
+    {
+        if (SelectedCase is null) return;
+        var first = FirstName(SelectedCase.FullName);
+        draftMessage = SelectedCase.NudgeMessage
+            ?? $"Hej {first} – det er lidt siden, vi har set dig. Skal vi lave en kort genstartsuge sammen? Tre lette pas, du vælger dagene.";
+        showComposer = true;
+        confirmationToast = null;
+    }
+
+    private async Task ConfirmSendNudgeAsync()
+    {
+        if (SelectedCase is null || string.IsNullOrWhiteSpace(draftMessage)) return;
+        await State.SendNudgeAsync(SelectedCase.MemberId, draftMessage);
+        showComposer = false;
+        confirmationToast = $"Skub sendt til {SelectedCase.FullName} – vises nu direkte i medlemsappen!";
+    }
+
+    private async Task SendQuickRestartProposalAsync()
+    {
+        if (SelectedCase is null) return;
+        var first = FirstName(SelectedCase.FullName);
+        var msg = $"Hej {first} – jeg har lagt et forslag til en kort genstartsuge klar til dig (3 lette pas uden pres). Sig til om vi skal køre den!";
+        await State.SendNudgeAsync(SelectedCase.MemberId, msg);
+        showComposer = false;
+        confirmationToast = $"Genstartsuge sendt til {SelectedCase.FullName}!";
+    }
+
+    private static string FirstName(string fullName) =>
+        fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? fullName;
+
+    private void HandleStateChanged()
+    {
+        if (SelectedCase?.Status == "Ny")
+        {
+            confirmationToast = null;
+        }
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() => State.OnChange -= HandleStateChanged;
+}

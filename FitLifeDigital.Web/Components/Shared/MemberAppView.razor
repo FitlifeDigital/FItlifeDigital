@@ -1,0 +1,313 @@
+@implements IDisposable
+@inject FitLifeStateService State
+
+<div class="phone-frame">
+    <div class="phone-scroll">
+        <!-- Mobil topbar -->
+        <div class="phone-header">
+            <div class="brand-mark">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="15" cy="4" r="2"></circle>
+                    <path d="M10.5 9.5 7 12l2.5 3.5"></path>
+                    <path d="m11 10 4 2 3-2"></path>
+                    <path d="m14 12-2.5 5.5L8 21"></path>
+                    <path d="m13 15 3.5 2.5L18 21"></path>
+                </svg>
+                <span class="font-display" style="font-size:19px;">FITLIFE<span style="color:var(--puls);">.</span></span>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:10px;">
+                <button type="button" style="background:none; border:none; cursor:pointer; position:relative; padding:4px;"
+                        title="Se besked fra din træner"
+                        @onclick='() => State.SetMemberScreen("restart")'>
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                    @if (!string.IsNullOrWhiteSpace(State.TheisCase.NudgeMessage))
+                    {
+                        <span style="width:8px; height:8px; border-radius:50%; background:var(--puls); position:absolute; top:2px; right:3px;"></span>
+                    }
+                </button>
+                <button type="button" class="avatar-circle" style="border:none; cursor:pointer;"
+                        title="Samtykke og profil"
+                        @onclick='() => State.SetMemberScreen("consent")'>T</button>
+            </div>
+        </div>
+
+        @if (State.ActiveMemberScreen == "home")
+        {
+            <!-- SKÆRM 1: HEJ THEIS (Fra design-skitse 1) -->
+            <div>
+                <div style="font-size:11.5px; color:var(--espresso-muted);">Torsdag 26. november</div>
+                <h2 class="font-display" style="font-size:30px; margin:1px 0 0;">HEJ THEIS</h2>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(State.TheisCase.NudgeMessage))
+            {
+                <button type="button" @onclick='() => State.SetMemberScreen("restart")'
+                        style="background:var(--puls-soft); border:1px solid var(--puls-border); border-radius:12px; padding:10px 12px; text-align:left; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <span style="font-size:12px; font-weight:600; color:var(--espresso);">
+                        <strong style="color:var(--puls);">Nyt skub fra Sara:</strong> Tryk for at se genstartsuge
+                    </span>
+                    <span style="color:var(--puls); font-weight:700;">›</span>
+                </button>
+            }
+
+            <!-- Mørkt Espresso-kort: UGENS PLAN / 3 AF 4 PAS -->
+            <div class="espresso-card">
+                <div class="progress-grid">
+                    <div style="position:relative; width:104px; height:72px; display:flex; align-items:flex-end; justify-content:center;">
+                        <svg width="104" height="66" viewBox="0 0 104 66">
+                            <path d="M 10 58 A 42 42 0 0 1 94 58" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="10" stroke-linecap="round" />
+                            <path d="M 10 58 A 42 42 0 0 1 82 28" fill="none" stroke="#FF5500" stroke-width="10" stroke-linecap="round" />
+                        </svg>
+                        <span class="font-display" style="position:absolute; bottom:2px; font-size:28px; color:#FFFFFF;">3</span>
+                    </div>
+
+                    <div>
+                        <div style="font-size:10px; font-weight:700; letter-spacing:0.07em; color:var(--puls);">UGENS PLAN</div>
+                        <div class="font-display" style="font-size:26px; margin:2px 0;">3 AF 4 PAS</div>
+                        <div style="font-size:12px; color:#D7CCC4;">Ét pas tilbage</div>
+                        <div style="font-size:11px; color:#D7CCC4; margin-top:6px;">
+                            <span style="color:var(--puls);">◆</span> 5 dage i træk med aktivitet
+                        </div>
+                        <div class="streak-dots">
+                            <span class="streak-dot filled"></span>
+                            <span class="streak-dot filled"></span>
+                            <span class="streak-dot filled"></span>
+                            <span class="streak-dot filled"></span>
+                            <span class="streak-dot filled"></span>
+                            <span class="streak-dot"></span>
+                            <span class="streak-dot"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Næste pas kort -->
+            <div class="fl-card" style="padding:14px;">
+                <div class="workout-banner">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:10px; font-weight:700; letter-spacing:0.06em; background:rgba(0,0,0,0.45); padding:3px 8px; border-radius:999px;">PERSONLIG TRÆNING</span>
+                        <span style="font-size:11px; font-weight:600;">45 min</span>
+                    </div>
+                    <div style="font-size:12px; opacity:0.92;">FitLife Brabrand · Styrke &amp; teknik</div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span style="font-size:10.5px; font-weight:700; letter-spacing:0.06em; color:var(--espresso-muted);">NÆSTE PAS</span>
+                    <span style="background:var(--espresso); color:#FFFFFF; font-size:10.5px; font-weight:600; padding:2px 9px; border-radius:999px;">I centret</span>
+                </div>
+                <div class="font-display" style="font-size:22px; margin-bottom:2px;">PT MED SARA</div>
+                <div style="font-size:12px; color:var(--espresso-muted); margin-bottom:12px;">I dag · Kl. 17.30 · FitLife Brabrand</div>
+
+                <button type="button" class="btn-puls" @onclick='() => State.SetMemberScreen("restart")'>
+                    SE DIT PAS
+                </button>
+            </div>
+
+            <!-- Sara, din træner -->
+            <div class="fl-card" style="padding:12px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="avatar-circle orange">SH</div>
+                    <div>
+                        <div style="font-size:13px; font-weight:700;">Sara, din træner</div>
+                        <div style="font-size:11.5px; color:var(--espresso-muted);">
+                            @(State.TheisCase.HasConsent ? "Ser dine pas fra app og ur" : "Ser kun dine pas i centret")
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-pill-sm" @onclick='() => State.SetMemberScreen("restart")'>Skriv</button>
+            </div>
+        }
+        else if (State.ActiveMemberScreen == "restart")
+        {
+            <!-- SKÆRM 2: GODT AT SE DIG, THEIS (Genstartsflow & Pause fra design-skitse 2) -->
+            <div>
+                <div style="font-size:11.5px; color:var(--espresso-muted);">Torsdag 26. november</div>
+                <h2 class="font-display" style="font-size:27px; margin:1px 0 0;">GODT AT SE DIG, THEIS</h2>
+            </div>
+
+            <!-- Saras personlige skub (Espresso-kort) -->
+            <div class="espresso-card" style="padding:16px;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                    <div class="avatar-circle orange" style="width:32px; height:32px; font-size:12px;">SH</div>
+                    <div>
+                        <div style="font-size:13px; font-weight:700;">Sara, din træner</div>
+                        <div style="font-size:11px; color:#B7ACA4;">Personligt skub · FitLife Brabrand</div>
+                    </div>
+                </div>
+
+                <p style="margin:0 0 14px; font-size:13px; line-height:1.45; color:#F7F3EE;">
+                    @(State.TheisCase.NudgeMessage ?? "Hej Theis – det er lidt siden, vi har set dig. Skal vi lave en kort genstartsuge sammen? Tre lette pas, du vælger dagene.")
+                </p>
+
+                <div style="display:grid; grid-template-columns:1.35fr 1fr; gap:8px;">
+                    <button type="button" class="btn-puls" style="font-size:14px; padding:10px 12px;"
+                            @onclick="State.AcceptRestartWeek">
+                        JA, LAD OS DET
+                    </button>
+                    <button type="button" @onclick="State.PauseTheisPlan"
+                            style="background:transparent; color:#F7F3EE; border:1px solid rgba(255,255,255,0.3); border-radius:12px; font-size:12px; font-weight:600; cursor:pointer; padding:10px 8px;">
+                        Sæt på pause
+                    </button>
+                </div>
+            </div>
+
+            @if (State.TheisPlanState == MemberPlanState.RestartAccepted)
+            {
+                <div style="padding:11px 13px; border-radius:12px; background:var(--sage-soft); color:var(--sage-text); font-size:12.5px; font-weight:600;">
+                    ✓ Din genstartsuge er aktiv! Sara har fået besked på trænerdashboardet.
+                </div>
+            }
+            else if (State.TheisPlanState == MemberPlanState.Paused)
+            {
+                <div style="padding:11px 13px; border-radius:12px; background:var(--puls-soft); color:var(--espresso); border:1px solid var(--puls-border); font-size:12.5px; font-weight:600;">
+                    ⏸ Din plan er sat trygt på pause – du mister hverken point eller streak, og kan genoptage når du er klar.
+                </div>
+            }
+
+            <!-- Discourage skam / Encourage fastholdelse (Jenny Davis) -->
+            <div class="fl-card" style="padding:13px 14px;">
+                <div style="display:inline-flex; align-items:center; gap:6px; background:var(--sage-soft); color:var(--sage-text); font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; margin-bottom:6px;">
+                    ✓ Velkommen tilbage – intet er tabt
+                </div>
+                <div style="font-size:12.5px; color:var(--espresso);">
+                    Du har ikke tabt noget. Dine <strong>240 point</strong> og din streak venter på dig.
+                </div>
+            </div>
+
+            <!-- Forslag til genstartsuge -->
+            <div>
+                <div style="font-size:10.5px; font-weight:700; letter-spacing:0.06em; color:var(--espresso-muted); margin-bottom:8px;">
+                    FORSLAG TIL GENSTARTSUGE (3 LETTE PAS)
+                </div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    @foreach (var item in State.RestartWeekProposal)
+                    {
+                        <div class="fl-card" style="padding:11px 14px; display:flex; align-items:center; justify-content:space-between;">
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <span class="font-display" style="font-size:16px; width:32px; color:var(--puls);">@item.DayCode</span>
+                                <div>
+                                    <div style="font-size:13px; font-weight:700;">@item.Title</div>
+                                    <div style="font-size:11.5px; color:var(--espresso-muted);">@item.Subtitle</div>
+                                </div>
+                            </div>
+                            <span style="color:var(--espresso-muted);">›</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else if (State.ActiveMemberScreen == "consent")
+        {
+            <!-- SKÆRM 3: SAMTYKKE & MEDLEMSKAB (Live mod MemberService PostgreSQL + 2012-adapter) -->
+            <div>
+                <div style="font-size:11.5px; color:var(--espresso-muted);">Privatliv &amp; medlemsdata (Princip 3)</div>
+                <h2 class="font-display" style="font-size:28px; margin:1px 0 0;">DINE DATA &amp; SAMTYKKE</h2>
+            </div>
+
+            <div class="fl-card">
+                <div style="font-size:10.5px; font-weight:700; letter-spacing:0.06em; color:var(--espresso-muted); margin-bottom:6px;">
+                    DELING MED DIN TRÆNER (SARA HOLM)
+                </div>
+                <div style="font-size:14px; font-weight:700; margin-bottom:6px;">
+                    @(State.TheisCase.HasConsent ? "Samtykke aktivt: Sara må se dine ur- og app-data" : "Samtykke trukket tilbage: Ur-data er skjult")
+                </div>
+                <p style="font-size:12px; color:var(--espresso-muted); margin:0 0 14px;">
+                    Trænings- og pulsdata er personfølsomme oplysninger (GDPR art. 9). Du bestemmer altid selv, om din træner må se dem.
+                </p>
+
+                <button type="button"
+                        class="@(State.TheisCase.HasConsent ? "btn-outline-espresso" : "btn-puls")"
+                        @onclick="ToggleConsentAsync">
+                    @(State.TheisCase.HasConsent ? "TRÆK SAMTYKKE TILBAGE" : "GIV SAMTYKKE TIL DELING")
+                </button>
+
+                @if (!string.IsNullOrWhiteSpace(consentFeedback))
+                {
+                    <div style="margin-top:10px; font-size:11.5px; font-weight:600; color:var(--sage-text);">
+                        @consentFeedback
+                    </div>
+                }
+            </div>
+
+            <div class="fl-card">
+                <div style="font-size:10.5px; font-weight:700; letter-spacing:0.06em; color:var(--espresso-muted); margin-bottom:6px;">
+                    MEDLEMSSTATUS (VIA 2012-ADAPTER)
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px solid var(--kridt-subtle);">
+                    <span>Abonnement (350 kr./md.)</span>
+                    <strong style="color:var(--sage-text);">@(State.TheisCase.IsActiveMembership ? "Betalt" : "Inaktiv")</strong>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; padding:6px 0;">
+                    <span>Adgangsbrik (alle 6 centre)</span>
+                    <strong style="color:var(--sage-text);">@(State.TheisCase.IsActiveMembership ? "Aktiv" : "Spærret")</strong>
+                </div>
+            </div>
+        }
+        else
+        {
+            <!-- SKÆRM 4: POINT & STREAK -->
+            <div>
+                <div style="font-size:11.5px; color:var(--espresso-muted);">Motivation uden pres</div>
+                <h2 class="font-display" style="font-size:28px; margin:1px 0 0;">240 POINT</h2>
+            </div>
+
+            <div class="espresso-card">
+                <div style="font-size:11px; color:var(--puls); font-weight:700; letter-spacing:0.06em;">DIN FREMGANG</div>
+                <div class="font-display" style="font-size:32px; margin:4px 0;">80 POINT TIL EN GRATIS SMOOTHIE</div>
+                <div style="height:8px; background:rgba(255,255,255,0.14); border-radius:99px; overflow:hidden; margin-top:10px;">
+                    <div style="width:75%; height:100%; background:var(--puls);"></div>
+                </div>
+                <div style="font-size:12px; color:#D7CCC4; margin-top:10px;">
+                    Dine point og din streak går aldrig tabt, når du sætter planen på pause.
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Bundnavigation med Lucide-ikoner -->
+    <nav class="phone-tabbar">
+        <button type="button" class="tab-btn @(State.ActiveMemberScreen == "home" ? "active" : "")"
+                @onclick='() => State.SetMemberScreen("home")'>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Hjem
+        </button>
+        <button type="button" class="tab-btn @(State.ActiveMemberScreen == "restart" ? "active" : "")"
+                @onclick='() => State.SetMemberScreen("restart")'>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            Plan
+        </button>
+        <button type="button" class="tab-btn @(State.ActiveMemberScreen == "consent" ? "active" : "")"
+                @onclick='() => State.SetMemberScreen("consent")'>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Samtykke
+        </button>
+        <button type="button" class="tab-btn @(State.ActiveMemberScreen == "points" ? "active" : "")"
+                @onclick='() => State.SetMemberScreen("points")'>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            Point
+        </button>
+    </nav>
+</div>
+
+@code {
+    private string? consentFeedback;
+
+    protected override void OnInitialized()
+    {
+        State.OnChange += HandleStateChanged;
+    }
+
+    private async Task ToggleConsentAsync()
+    {
+        var next = !State.TheisCase.HasConsent;
+        var savedToDb = await State.SetTheisConsentAsync(next);
+        consentFeedback = savedToDb
+            ? "Gemt i MemberService (PostgreSQL) – tjek trænerdashboardet!"
+            : "Opdateret i demo-state (start MemberService på :5057 for DB-lagring).";
+    }
+
+    private void HandleStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => State.OnChange -= HandleStateChanged;
+}
