@@ -1,0 +1,524 @@
+/* ==========================================================================
+   FitLife Digital — Design System (Style Tile: Kridt / Espresso / Puls-orange)
+   60% Kridt (#FAF8F5) · 30% Espresso (#2A1F18) · 10% Puls-orange (#FF5500)
+   Typografi: Anton (Display & nøgletal) · Inter (Brødtekst & UI)
+   ========================================================================== */
+
+:root {
+  --kridt: #FAF8F5;
+  --kridt-subtle: #F2EEE8;
+  --surface: #FFFFFF;
+  --border: #E8E2D9;
+  --espresso: #2A1F18;
+  --espresso-soft: #3B2D24;
+  --espresso-muted: #786B62;
+  --puls: #FF5500;
+  --puls-hover: #E04A00;
+  --puls-soft: #FFF1EA;
+  --puls-border: #FFD3BD;
+  --sage-soft: #EDF5EE;
+  --sage-text: #275D34;
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--kridt);
+  color: var(--espresso);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: 'Anton', Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  line-height: 1.05;
+  font-weight: 400;
+}
+
+/* --- Top Demo Mode Switcher --- */
+.demo-topbar {
+  background: #1C1410;
+  color: #F7F3EE;
+  padding: 8px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+}
+
+.demo-mode-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.demo-pill {
+  background: rgba(255, 255, 255, 0.08);
+  color: #E7DFD8;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.demo-pill:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.demo-pill.active {
+  background: var(--puls);
+  border-color: var(--puls);
+  color: #FFFFFF;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.status-dot.live { background: #34D399; }
+.status-dot.sim { background: #FBBF24; }
+
+/* --- Split-Screen Stage --- */
+.split-stage {
+  display: grid;
+  grid-template-columns: 366px minmax(0, 1fr);
+  gap: 18px;
+  padding: 16px 18px;
+  max-width: 1680px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+@media (max-width: 1180px) {
+  .split-stage {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+/* --- Mobile Phone Frame (Medlemsapp) --- */
+.phone-frame {
+  width: 362px;
+  max-width: 100%;
+  background: var(--surface);
+  border-radius: 36px;
+  border: 8px solid #1E1612;
+  box-shadow: 0 20px 45px rgba(42, 31, 24, 0.16);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 760px;
+  position: relative;
+}
+
+.phone-scroll {
+  flex: 1;
+  padding: 18px 18px 14px;
+  background: var(--kridt);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.phone-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.avatar-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--espresso);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avatar-circle.orange {
+  background: var(--puls);
+}
+
+/* Espresso Progress Card (3 AF 4 PAS) */
+.espresso-card {
+  background: var(--espresso);
+  color: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 18px;
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: 106px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+
+.streak-dots {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.streak-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--puls);
+}
+.streak-dot.filled {
+  background: var(--puls);
+}
+
+/* White Content Cards */
+.fl-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+
+.workout-banner {
+  height: 122px;
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgba(42, 31, 24, 0.12) 0%, rgba(42, 31, 24, 0.68) 100%),
+    radial-gradient(circle at 75% 25%, rgba(255, 85, 0, 0.38), transparent 55%),
+    #3B2D24;
+  color: #FFFFFF;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+/* Buttons (Style Tile) */
+.btn-puls {
+  background: var(--puls);
+  color: #FFFFFF;
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  font-family: 'Anton', sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.btn-puls:hover {
+  background: var(--puls-hover);
+}
+
+.btn-puls:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-outline-espresso {
+  background: var(--surface);
+  color: var(--espresso);
+  border: 1.5px solid var(--espresso);
+  border-radius: var(--radius-md);
+  padding: 11px 16px;
+  font-family: 'Anton', sans-serif;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.btn-outline-espresso:hover {
+  background: var(--kridt-subtle);
+}
+
+.btn-pill-sm {
+  background: var(--surface);
+  color: var(--espresso);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 12px;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.btn-pill-sm:hover {
+  border-color: var(--espresso);
+}
+
+/* Bottom Tab Bar (Medlemsapp) */
+.phone-tabbar {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 8px 6px 12px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: var(--espresso-muted);
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  position: relative;
+}
+
+.tab-btn.active {
+  color: var(--puls);
+}
+
+/* --- Trainer Portal (Web) --- */
+.portal-shell {
+  width: 100%;
+  background: var(--kridt);
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  box-shadow: 0 16px 40px rgba(42, 31, 24, 0.08);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 192px minmax(0, 1fr);
+  min-height: 760px;
+}
+
+@media (max-width: 900px) {
+  .portal-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+.portal-sidebar {
+  background: var(--espresso);
+  color: #FFFFFF;
+  padding: 22px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.nav-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: #D7CCC4;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  margin-bottom: 4px;
+  text-align: left;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.07);
+  color: #FFFFFF;
+}
+
+.nav-item.active {
+  background: var(--puls);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.badge-puls {
+  background: var(--puls);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.badge-muted {
+  background: var(--kridt-subtle);
+  color: var(--espresso-muted);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.portal-main {
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nudge-row {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s ease;
+}
+
+.nudge-row:hover {
+  background: var(--kridt);
+}
+
+.nudge-row.selected {
+  background: var(--puls-soft);
+  border-color: var(--puls-border);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 800px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 6-Week Bar Chart */
+.barchart-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  min-height: 146px;
+  padding: 14px 2px 4px;
+}
+
+.bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.bar-fill {
+  width: 28px;
+  background: var(--espresso);
+  border-radius: 5px 5px 2px 2px;
+  transition: height 0.25s ease;
+}
+
+.bar-zero {
+  width: 34px;
+  height: 4px;
+  background: var(--puls);
+  border-radius: 99px;
+}
+
+.info-tiles-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.info-tile {
+  background: var(--kridt);
+  border-radius: 12px;
+  padding: 11px 12px;
+}
+
+.search-input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13px;
+  color: var(--espresso);
+  min-width: 200px;
+}
+
+.search-input:focus, .nudge-textarea:focus {
+  outline: 2px solid var(--puls);
+  border-color: transparent;
+}
+
+.nudge-textarea {
+  width: 100%;
+  background: var(--kridt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--espresso);
+  resize: vertical;
+}
