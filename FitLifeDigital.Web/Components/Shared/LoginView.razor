@@ -1,0 +1,76 @@
+@inject FitLifeStateService State
+
+<div class="fl-card" style="padding:26px;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="15" cy="4" r="2"></circle>
+            <path d="M10.5 9.5 7 12l2.5 3.5"></path>
+            <path d="m11 10 4 2 3-2"></path>
+            <path d="m14 12-2.5 5.5L8 21"></path>
+            <path d="m13 15 3.5 2.5L18 21"></path>
+        </svg>
+        <span class="font-display" style="font-size:24px;">FITLIFE<span style="color:var(--puls);">.</span> LOGIN</span>
+    </div>
+
+    <p style="margin:0 0 16px; font-size:13px; color:var(--espresso-muted);">
+        Logger ind via <code>IdentityService</code> (<code>POST /auth/login</code>) og modtager et signeret HS256 JWT-token med rollen <code>trainer</code> eller <code>member</code>.
+    </p>
+
+    <!-- Hurtigvalg til demo -->
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;">
+        <button type="button" class="btn-pill-sm" @onclick="FillTrainer">
+            Udfyld Sara (trainer1)
+        </button>
+        <button type="button" class="btn-pill-sm" @onclick="FillTheis">
+            Udfyld Theis (member1)
+        </button>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+            <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Brugernavn</label>
+            <input class="search-input" style="width:100%;" @bind="username" />
+        </div>
+        <div>
+            <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Adgangskode</label>
+            <input type="password" class="search-input" style="width:100%;" @bind="password" />
+        </div>
+
+        <button type="button" class="btn-puls" @onclick="HandleLoginAsync">
+            LOG IND MED JWT
+        </button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(statusMessage))
+    {
+        <div style="margin-top:14px; padding:10px 12px; border-radius:10px; background:@(loginOk ? "var(--sage-soft)" : "var(--puls-soft)"); color:@(loginOk ? "var(--sage-text)" : "var(--espresso)"); font-size:12.5px; font-weight:600;">
+            @statusMessage
+        </div>
+    }
+</div>
+
+@code {
+    private string username = "trainer1";
+    private string password = "Trainer123!";
+    private string? statusMessage;
+    private bool loginOk;
+
+    private void FillTrainer()
+    {
+        username = "trainer1";
+        password = "Trainer123!";
+    }
+
+    private void FillTheis()
+    {
+        username = "member1";
+        password = "Member123!";
+    }
+
+    private async Task HandleLoginAsync()
+    {
+        var (ok, msg) = await State.LoginAsync(username, password);
+        loginOk = ok;
+        statusMessage = msg;
+    }
+}
