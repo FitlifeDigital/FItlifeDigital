@@ -278,6 +278,8 @@ public class FitLifeStateService
         {
             var client = _httpFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(2);
+            var token = ActiveTrainerJwt ?? CreateDevJwt(SaraTrainerId, "trainer");
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             var followUpBase = _config["Services:FollowUp"] ?? "http://localhost:5180";
             var createResp = await client.PostAsJsonAsync(
                 $"{followUpBase}/api/followups/inactive",
