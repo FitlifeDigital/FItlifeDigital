@@ -48,6 +48,7 @@ public class FitLifeStateService
     public string? CurrentLoggedInUser { get; private set; } = "Sara Holm (trainer1) + Theis (member1)";
     public string? ActiveTrainerJwt { get; private set; }
     public string? ActiveTheisJwt { get; private set; }
+    public string? ActiveMikkelJwt { get; private set; }
     public string? LastPlanSyncFeedback { get; private set; }
     public string? LastRabbitMqFeedback { get; private set; }
 
@@ -177,7 +178,8 @@ public class FitLifeStateService
     {
         try
         {
-            var client = CreateAuthorizedClient(ActiveTrainerJwt ?? CreateDevJwt(SaraTrainerId, "trainer"), 2.5);
+            var token = await GetValidTokenAsync(SaraTrainerId, "trainer");
+            var client = CreateAuthorizedClient(token, 2.5);
 
             var listResp = await client.GetAsync($"{MemberBase}/api/trainers/{SaraTrainerId}/members");
             if (listResp.IsSuccessStatusCode)
@@ -255,7 +257,8 @@ public class FitLifeStateService
     {
         try
         {
-            var client = CreateAuthorizedClient(ActiveTrainerJwt ?? CreateDevJwt(SaraTrainerId, "trainer"), 2.5);
+            var token = await GetValidTokenAsync(SaraTrainerId, "trainer");
+            var client = CreateAuthorizedClient(token, 2.5);
             var resp = await client.GetAsync($"{FollowUpBase}/api/followups/trainer/{SaraTrainerId}");
             if (resp.IsSuccessStatusCode)
             {
@@ -291,7 +294,8 @@ public class FitLifeStateService
     {
         try
         {
-            var client = CreateAuthorizedClient(ActiveTrainerJwt ?? CreateDevJwt(SaraTrainerId, "trainer"), 2.5);
+            var token = await GetValidTokenAsync(SaraTrainerId, "trainer");
+            var client = CreateAuthorizedClient(token, 2.5);
             var resp = await client.GetAsync($"{TrainingPlanBase}/api/trainingplans?memberId={TheisMemberId}");
             if (resp.IsSuccessStatusCode)
             {
@@ -328,7 +332,8 @@ public class FitLifeStateService
     {
         try
         {
-            var client = CreateAuthorizedClient(ActiveTrainerJwt ?? CreateDevJwt(SaraTrainerId, "trainer"), 2.5);
+            var token = await GetValidTokenAsync(SaraTrainerId, "trainer");
+            var client = CreateAuthorizedClient(token, 2.5);
             var resp = await client.GetAsync($"{ActivityBase}/members/{TheisMemberId}/status");
             if (resp.IsSuccessStatusCode)
             {
@@ -370,10 +375,16 @@ public class FitLifeStateService
                         CurrentLoggedInUser = $"Sara Holm ({username} · JWT fra IdentityService)";
                         CurrentViewMode = DemoViewMode.TrainerPortal;
                     }
+                    else if (username.Equals("member2", StringComparison.OrdinalIgnoreCase))
+                    {
+                        ActiveMikkelJwt = login.Token;
+                        CurrentLoggedInUser = $"Mikkel ({username} · JWT fra IdentityService)";
+                        CurrentViewMode = DemoViewMode.MemberApp;
+                    }
                     else
                     {
                         ActiveTheisJwt = login.Token;
-                        CurrentLoggedInUser = $"{(username.Equals("member2", StringComparison.OrdinalIgnoreCase) ? "Mikkel" : "Theis Nørgaard")} ({username} · JWT fra IdentityService)";
+                        CurrentLoggedInUser = $"Theis Nørgaard ({username} · JWT fra IdentityService)";
                         CurrentViewMode = DemoViewMode.MemberApp;
                     }
 
@@ -420,7 +431,8 @@ public class FitLifeStateService
 
         try
         {
-            var client = CreateAuthorizedClient(ActiveTheisJwt ?? CreateDevJwt(TheisMemberId, "member"), 3);
+            var token = await GetValidTokenAsync(TheisMemberId, "member");
+            var client = CreateAuthorizedClient(token, 3);
             var resp = await client.PutAsJsonAsync(
                 $"{MemberBase}/api/members/{TheisMemberId}/consent",
                 new ConsentApiRequest(shareActivity));
@@ -444,12 +456,9 @@ public class FitLifeStateService
 
         try
         {
-            // 1. Registrér en 16 dage gammel aktivitet som medlemmet i ActivityService
-            var memberClient = CreateAuthorizedClient(
-                memberId == TheisMemberId && ActiveTheisJwt is not null
-                    ? ActiveTheisJwt
-                    : CreateDevJwt(memberId, "member"),
-                3);
+            // 1. Registrér en 16 dage gammel aktivitet som medlemmet i ActivityService (frisk JWT fra IdentityService)
+            var memberToken = await GetValidTokenAsync(memberId, "member");
+            var memberClient = CreateAuthorizedClient(memberToken, 3);
 
             var sixteenDaysAgo = DateTime.UtcNow.AddDays(-16);
             var postResp = await memberClient.PostAsJsonAsync(
@@ -465,7 +474,8 @@ public class FitLifeStateService
             }
 
             // 2. Spørg på inaktivitetsstatus som træner → udløser MedlemBlevInaktiv over RabbitMQ
-            var trainerClient = CreateAuthorizedClient(ActiveTrainerJwt ?? CreateDevJwt(SaraTrainerId, "trainer"), 3);
+            var trainerToken = await GetValidTokenAsync(SaraTrainerId, "trainer");
+            var trainerClient = CreateAuthorizedClient(trainerToken, 3);
             var statusResp = await trainerClient.GetAsync($"{ActivityBase}/members/{memberId}/status");
             ActivityServiceLive = statusResp.IsSuccessStatusCode;
 
@@ -520,7 +530,8 @@ public class FitLifeStateService
         // 1. Opret/opdatér sag i FollowUpService via API-Gateway
         try
         {
-            var client = CreateAuthorizedClient(ActiveTrainerJwt ?? CreateDevJwt(SaraTrainerId, "trainer"), 3);
+            var token = await GetValidTokenAsync(SaraTrainerId, "trainer");
+            var client = CreateAuthorizedClient(token, 3);
 
             Guid? caseId = item.BackendCaseId;
             if (caseId is null)
@@ -601,7 +612,8 @@ public class FitLifeStateService
             if (TheisCase.TrainingPlanId is Guid existingId &&
                 TheisCase.TrainingPlanStatus.Equals("Paused", StringComparison.OrdinalIgnoreCase))
             {
-                var memberClient = CreateAuthorizedClient(ActiveTheisJwt ?? CreateDevJwt(TheisMemberId, "member"), 3);
+                var memberToken = await GetValidTokenAsync(TheisMemberId, "member");
+                var memberClient = CreateAuthorizedClient(memberToken, 3);
                 var resumeResp = await memberClient.PostAsync($"{TrainingPlanBase}/api/trainingplans/{existingId}/resume", null);
                 if (resumeResp.IsSuccessStatusCode)
                 {
@@ -649,7 +661,8 @@ public class FitLifeStateService
             var hasPlan = await EnsureTrainingPlanExistsAsync(TheisCase, TheisCase.TrainingPlanName ?? "Genstartsuge (3 lette pas)", forceCreateNew: false);
             if (hasPlan && TheisCase.TrainingPlanId is Guid planId)
             {
-                var memberClient = CreateAuthorizedClient(ActiveTheisJwt ?? CreateDevJwt(TheisMemberId, "member"), 3);
+                var memberToken = await GetValidTokenAsync(TheisMemberId, "member");
+                var memberClient = CreateAuthorizedClient(memberToken, 3);
                 var pauseResp = await memberClient.PostAsync($"{TrainingPlanBase}/api/trainingplans/{planId}/pause", null);
                 if (pauseResp.IsSuccessStatusCode || pauseResp.StatusCode == HttpStatusCode.Conflict)
                 {
@@ -682,7 +695,8 @@ public class FitLifeStateService
 
         try
         {
-            var trainerClient = CreateAuthorizedClient(ActiveTrainerJwt ?? CreateDevJwt(SaraTrainerId, "trainer"), 3);
+            var trainerToken = await GetValidTokenAsync(SaraTrainerId, "trainer");
+            var trainerClient = CreateAuthorizedClient(trainerToken, 3);
             var req = new CreateTrainingPlanApiRequest(
                 item.MemberId,
                 planName,
@@ -737,6 +751,68 @@ public class FitLifeStateService
         ReturnedAfterNudgeCount = 0;
         ActiveMemberScreen = "home";
         NotifyStateChanged();
+    }
+
+    private async Task<string> GetValidTokenAsync(Guid userId, string role)
+    {
+        var cached = role.Equals("trainer", StringComparison.OrdinalIgnoreCase)
+            ? ActiveTrainerJwt
+            : userId == MikkelMemberId
+                ? ActiveMikkelJwt
+                : ActiveTheisJwt;
+
+        if (!string.IsNullOrWhiteSpace(cached) && !IsTokenExpired(cached))
+            return cached;
+
+        // Hent et frisk, ægte JWT direkte fra IdentityService (undgår udløbne tokens efter 60 min)
+        var (demoUser, demoPass) = role.Equals("trainer", StringComparison.OrdinalIgnoreCase)
+            ? ("trainer1", "Trainer123!")
+            : userId == MikkelMemberId
+                ? ("member2", "Member123!")
+                : ("member1", "Member123!");
+
+        try
+        {
+            var client = _httpFactory.CreateClient();
+            client.Timeout = TimeSpan.FromSeconds(2.5);
+            var resp = await client.PostAsJsonAsync($"{IdentityBase}/auth/login", new LoginRequestDto(demoUser, demoPass));
+            if (resp.IsSuccessStatusCode)
+            {
+                var login = await resp.Content.ReadFromJsonAsync<LoginResponseDto>();
+                if (!string.IsNullOrWhiteSpace(login?.Token))
+                {
+                    IdentityServiceLive = true;
+                    if (role.Equals("trainer", StringComparison.OrdinalIgnoreCase))
+                        ActiveTrainerJwt = login.Token;
+                    else if (userId == MikkelMemberId)
+                        ActiveMikkelJwt = login.Token;
+                    else
+                        ActiveTheisJwt = login.Token;
+
+                    return login.Token;
+                }
+            }
+        }
+        catch
+        {
+            // Fallback til lokal dev-JWT hvis IdentityService ikke er tilgængelig
+        }
+
+        return CreateDevJwt(userId, role);
+    }
+
+    private static bool IsTokenExpired(string jwt)
+    {
+        try
+        {
+            var handler = new JwtSecurityTokenHandler();
+            var parsed = handler.ReadJwtToken(jwt);
+            return parsed.ValidTo <= DateTime.UtcNow.AddMinutes(1);
+        }
+        catch
+        {
+            return true;
+        }
     }
 
     private HttpClient CreateAuthorizedClient(string jwt, double timeoutSeconds)
