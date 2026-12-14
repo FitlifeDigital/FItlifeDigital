@@ -1,28 +1,36 @@
 @inject FitLifeStateService State
 
 <div class="fl-card" style="padding:26px;">
-    <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="15" cy="4" r="2"></circle>
-            <path d="M10.5 9.5 7 12l2.5 3.5"></path>
-            <path d="m11 10 4 2 3-2"></path>
-            <path d="m14 12-2.5 5.5L8 21"></path>
-            <path d="m13 15 3.5 2.5L18 21"></path>
-        </svg>
-        <span class="font-display" style="font-size:24px;">FITLIFE<span style="color:var(--puls);">.</span> LOGIN</span>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="15" cy="4" r="2"></circle>
+                <path d="M10.5 9.5 7 12l2.5 3.5"></path>
+                <path d="m11 10 4 2 3-2"></path>
+                <path d="m14 12-2.5 5.5L8 21"></path>
+                <path d="m13 15 3.5 2.5L18 21"></path>
+            </svg>
+            <span class="font-display" style="font-size:24px;">FITLIFE<span style="color:var(--puls);">.</span> LOGIN</span>
+        </div>
+        <button type="button" class="btn-pill-sm" @onclick="() => State.SetViewMode(DemoViewMode.SplitScreen)">
+            ← Tilbage
+        </button>
     </div>
 
     <p style="margin:0 0 16px; font-size:13px; color:var(--espresso-muted);">
         Logger ind via <code>IdentityService</code> (<code>POST /auth/login</code>) og modtager et signeret HS256 JWT-token med rollen <code>trainer</code> eller <code>member</code>.
     </p>
 
-    <!-- Hurtigvalg til demo -->
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;">
+    <!-- Hurtigvalg til demo (rigtige brugere fra IdentityService) -->
+    <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:16px;">
         <button type="button" class="btn-pill-sm" @onclick="FillTrainer">
-            Udfyld Sara (trainer1)
+            Sara (trainer1)
         </button>
         <button type="button" class="btn-pill-sm" @onclick="FillTheis">
-            Udfyld Theis (member1)
+            Theis (member1)
+        </button>
+        <button type="button" class="btn-pill-sm" @onclick="FillMikkel">
+            Mikkel (member2)
         </button>
     </div>
 
@@ -64,6 +72,12 @@
     private void FillTheis()
     {
         username = "member1";
+        password = "Member123!";
+    }
+
+    private void FillMikkel()
+    {
+        username = "member2";
         password = "Member123!";
     }
 
