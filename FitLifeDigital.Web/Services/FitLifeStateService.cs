@@ -117,9 +117,20 @@ public class FitLifeStateService
     private string MemberBase => _config["Services:Member"] ?? "http://localhost:5057";
     private string FollowUpBase => _config["Services:FollowUp"] ?? "http://localhost:5039";
     private string TrainingPlanBase => _config["Services:TrainingPlan"] ?? "http://localhost:5065";
-    private string ActivityBase =>
-        _config["Services:Activity"]
-        ?? (IsRoutedViaGateway ? MemberBase : "http://localhost:5222");
+    private string ActivityBase
+    {
+        get
+        {
+            var configured = _config["Services:Activity"];
+            if (IsRoutedViaGateway &&
+                (string.IsNullOrWhiteSpace(configured) ||
+                 configured.Contains("localhost", StringComparison.OrdinalIgnoreCase)))
+            {
+                return MemberBase;
+            }
+            return configured ?? "http://localhost:5222";
+        }
+    }
 
     public InactiveCaseItem TheisCase => InactiveCases.First(c => c.MemberId == TheisMemberId);
 
