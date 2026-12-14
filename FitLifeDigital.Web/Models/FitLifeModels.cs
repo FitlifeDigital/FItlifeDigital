@@ -31,10 +31,39 @@ public record FollowUpCaseApiDto(
     string Status,
     string? NudgeMessage);
 
+public record ExerciseApiDto(string Name, int Sets, int Reps);
+
+public record CreateTrainingPlanApiRequest(
+    Guid MemberId,
+    string Name,
+    List<ExerciseApiDto> Exercises);
+
+public record AssignTrainerApiRequest(Guid TrainerId);
+
+public record TrainingPlanApiDto(
+    Guid Id,
+    Guid MemberId,
+    Guid? TrainerId,
+    string Name,
+    string Status,
+    List<ExerciseApiDto> Exercises);
+
+public record RegisterActivityApiRequest(
+    Guid MemberId,
+    string ActivityType,
+    DateTime? OccurredAtUtc);
+
+public record ActivityStatusApiDto(
+    Guid MemberId,
+    string Status,
+    int DaysSinceLastActivity,
+    DateTime? LastActivityUtc);
+
 // --- ViewModels til Trænerportal & Medlemsapp ---
 public class InactiveCaseItem
 {
     public Guid CaseId { get; init; } = Guid.NewGuid();
+    public Guid? BackendCaseId { get; set; }
     public Guid MemberId { get; init; }
     public string Initials { get; init; } = "";
     public string FullName { get; init; } = "";
@@ -47,8 +76,11 @@ public class InactiveCaseItem
     public string Status { get; set; } = "Ny"; // "Ny", "Skub sendt", "Genstartet", "På pause"
     public string? NudgeMessage { get; set; }
     public int[] WeeklyWorkouts { get; init; } = [];
+    public Guid? TrainingPlanId { get; set; }
+    public string? TrainingPlanName { get; set; }
+    public string TrainingPlanStatus { get; set; } = "Active";
 }
 
 public record DailySessionItem(string Time, string MemberName, string WorkoutType, string BadgeText, bool IsLiveNow = false);
 
-public record RestartWorkoutItem(string DayCode, string Title, string Subtitle);
+public record RestartWorkoutItem(string DayCode, string Title, string Subtitle, string Details);

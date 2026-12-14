@@ -5,7 +5,9 @@
     <div class="phone-scroll">
         <!-- Mobil topbar -->
         <div class="phone-header">
-            <div class="brand-mark">
+            <button type="button" class="brand-mark" style="background:none; border:none; padding:0; cursor:pointer; color:var(--espresso);"
+                    title="Tilbage til forsiden"
+                    @onclick='() => State.SetMemberScreen("home")'>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#FF5500" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="15" cy="4" r="2"></circle>
                     <path d="M10.5 9.5 7 12l2.5 3.5"></path>
@@ -14,10 +16,10 @@
                     <path d="m13 15 3.5 2.5L18 21"></path>
                 </svg>
                 <span class="font-display" style="font-size:19px;">FITLIFE<span style="color:var(--puls);">.</span></span>
-            </div>
+            </button>
 
             <div style="display:flex; align-items:center; gap:10px;">
-                <button type="button" style="background:none; border:none; cursor:pointer; position:relative; padding:4px;"
+                <button type="button" style="background:none; border:none; cursor:pointer; position:relative; padding:4px; color:var(--espresso);"
                         title="Se besked fra din træner"
                         @onclick='() => State.SetMemberScreen("restart")'>
                     <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -34,9 +36,9 @@
 
         @if (State.ActiveMemberScreen == "home")
         {
-            <!-- SKÆRM 1: HEJ THEIS (Fra design-skitse 1) -->
+            <!-- SKÆRM 1: HEJ THEIS -->
             <div>
-                <div style="font-size:11.5px; color:var(--espresso-muted);">Torsdag 26. november</div>
+                <div style="font-size:11.5px; color:var(--espresso-muted);">@State.TodayDanishDate</div>
                 <h2 class="font-display" style="font-size:30px; margin:1px 0 0;">HEJ THEIS</h2>
             </div>
 
@@ -63,9 +65,13 @@
                     </div>
 
                     <div>
-                        <div style="font-size:10px; font-weight:700; letter-spacing:0.07em; color:var(--puls);">UGENS PLAN</div>
+                        <div style="font-size:10px; font-weight:700; letter-spacing:0.07em; color:var(--puls);">
+                            @(State.TheisPlanState == MemberPlanState.Paused ? "PLAN PÅ PAUSE" : "UGENS PLAN")
+                        </div>
                         <div class="font-display" style="font-size:26px; margin:2px 0;">3 AF 4 PAS</div>
-                        <div style="font-size:12px; color:#D7CCC4;">Ét pas tilbage</div>
+                        <div style="font-size:12px; color:#D7CCC4;">
+                            @(State.TheisPlanState == MemberPlanState.Paused ? "Pause aktiv – intet tabt" : "Ét pas tilbage")
+                        </div>
                         <div style="font-size:11px; color:#D7CCC4; margin-top:6px;">
                             <span style="color:var(--puls);">◆</span> 5 dage i træk med aktivitet
                         </div>
@@ -100,7 +106,7 @@
                 <div style="font-size:12px; color:var(--espresso-muted); margin-bottom:12px;">I dag · Kl. 17.30 · FitLife Brabrand</div>
 
                 <button type="button" class="btn-puls" @onclick='() => State.SetMemberScreen("restart")'>
-                    SE DIT PAS
+                    SE DIN PLAN
                 </button>
             </div>
 
@@ -120,9 +126,13 @@
         }
         else if (State.ActiveMemberScreen == "restart")
         {
-            <!-- SKÆRM 2: GODT AT SE DIG, THEIS (Genstartsflow & Pause fra design-skitse 2) -->
+            <!-- SKÆRM 2: GODT AT SE DIG, THEIS (Genstartsflow & Pause -> live mod TrainingPlanService) -->
             <div>
-                <div style="font-size:11.5px; color:var(--espresso-muted);">Torsdag 26. november</div>
+                <button type="button" @onclick='() => State.SetMemberScreen("home")'
+                        style="background:none; border:none; padding:0; margin-bottom:4px; font-size:11.5px; font-weight:600; color:var(--puls); cursor:pointer;">
+                    ← Tilbage til hjem
+                </button>
+                <div style="font-size:11.5px; color:var(--espresso-muted);">@State.TodayDanishDate</div>
                 <h2 class="font-display" style="font-size:27px; margin:1px 0 0;">GODT AT SE DIG, THEIS</h2>
             </div>
 
@@ -142,12 +152,13 @@
 
                 <div style="display:grid; grid-template-columns:1.35fr 1fr; gap:8px;">
                     <button type="button" class="btn-puls" style="font-size:14px; padding:10px 12px;"
-                            @onclick="State.AcceptRestartWeek">
-                        JA, LAD OS DET
+                            disabled="@isUpdatingPlan"
+                            @onclick="HandleAcceptRestartAsync">
+                        @(State.TheisPlanState == MemberPlanState.Paused ? "GENOPTAG PLAN" : "JA, LAD OS DET")
                     </button>
-                    <button type="button" @onclick="State.PauseTheisPlan"
+                    <button type="button" disabled="@isUpdatingPlan" @onclick="HandlePausePlanAsync"
                             style="background:transparent; color:#F7F3EE; border:1px solid rgba(255,255,255,0.3); border-radius:12px; font-size:12px; font-weight:600; cursor:pointer; padding:10px 8px;">
-                        Sæt på pause
+                        Sæt plan på pause
                     </button>
                 </div>
             </div>
@@ -156,12 +167,20 @@
             {
                 <div style="padding:11px 13px; border-radius:12px; background:var(--sage-soft); color:var(--sage-text); font-size:12.5px; font-weight:600;">
                     ✓ Din genstartsuge er aktiv! Sara har fået besked på trænerdashboardet.
+                    @if (!string.IsNullOrWhiteSpace(State.LastPlanSyncFeedback))
+                    {
+                        <div style="font-size:11px; font-weight:500; margin-top:4px;">@State.LastPlanSyncFeedback</div>
+                    }
                 </div>
             }
             else if (State.TheisPlanState == MemberPlanState.Paused)
             {
                 <div style="padding:11px 13px; border-radius:12px; background:var(--puls-soft); color:var(--espresso); border:1px solid var(--puls-border); font-size:12.5px; font-weight:600;">
                     ⏸ Din plan er sat trygt på pause – du mister hverken point eller streak, og kan genoptage når du er klar.
+                    @if (!string.IsNullOrWhiteSpace(State.LastPlanSyncFeedback))
+                    {
+                        <div style="font-size:11px; font-weight:500; margin-top:4px; color:var(--espresso-muted);">@State.LastPlanSyncFeedback</div>
+                    }
                 </div>
             }
 
@@ -175,7 +194,7 @@
                 </div>
             </div>
 
-            <!-- Forslag til genstartsuge -->
+            <!-- Forslag til genstartsuge (klikbare for detaljer — ingen døde pile) -->
             <div>
                 <div style="font-size:10.5px; font-weight:700; letter-spacing:0.06em; color:var(--espresso-muted); margin-bottom:8px;">
                     FORSLAG TIL GENSTARTSUGE (3 LETTE PAS)
@@ -183,16 +202,27 @@
                 <div style="display:flex; flex-direction:column; gap:8px;">
                     @foreach (var item in State.RestartWeekProposal)
                     {
-                        <div class="fl-card" style="padding:11px 14px; display:flex; align-items:center; justify-content:space-between;">
-                            <div style="display:flex; align-items:center; gap:12px;">
-                                <span class="font-display" style="font-size:16px; width:32px; color:var(--puls);">@item.DayCode</span>
-                                <div>
-                                    <div style="font-size:13px; font-weight:700;">@item.Title</div>
-                                    <div style="font-size:11.5px; color:var(--espresso-muted);">@item.Subtitle</div>
+                        var isExpanded = expandedDayCode == item.DayCode;
+                        <button type="button" class="fl-card"
+                                @onclick="() => ToggleWorkoutDetails(item.DayCode)"
+                                style="padding:11px 14px; text-align:left; cursor:pointer; width:100%;">
+                            <div style="display:flex; align-items:center; justify-content:space-between;">
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <span class="font-display" style="font-size:16px; width:32px; color:var(--puls);">@item.DayCode</span>
+                                    <div>
+                                        <div style="font-size:13px; font-weight:700; color:var(--espresso);">@item.Title</div>
+                                        <div style="font-size:11.5px; color:var(--espresso-muted);">@item.Subtitle</div>
+                                    </div>
                                 </div>
+                                <span style="color:var(--espresso-muted); font-weight:700;">@(isExpanded ? "⌄" : "›")</span>
                             </div>
-                            <span style="color:var(--espresso-muted);">›</span>
-                        </div>
+                            @if (isExpanded)
+                            {
+                                <div style="margin-top:8px; padding-top:8px; border-top:1px solid var(--kridt-subtle); font-size:12px; color:var(--espresso-muted); line-height:1.4;">
+                                    @item.Details
+                                </div>
+                            }
+                        </button>
                     }
                 </div>
             </div>
@@ -201,6 +231,10 @@
         {
             <!-- SKÆRM 3: SAMTYKKE & MEDLEMSKAB (Live mod MemberService PostgreSQL + 2012-adapter) -->
             <div>
+                <button type="button" @onclick='() => State.SetMemberScreen("home")'
+                        style="background:none; border:none; padding:0; margin-bottom:4px; font-size:11.5px; font-weight:600; color:var(--puls); cursor:pointer;">
+                    ← Tilbage til hjem
+                </button>
                 <div style="font-size:11.5px; color:var(--espresso-muted);">Privatliv &amp; medlemsdata (Princip 3)</div>
                 <h2 class="font-display" style="font-size:28px; margin:1px 0 0;">DINE DATA &amp; SAMTYKKE</h2>
             </div>
@@ -248,6 +282,10 @@
         {
             <!-- SKÆRM 4: POINT & STREAK -->
             <div>
+                <button type="button" @onclick='() => State.SetMemberScreen("home")'
+                        style="background:none; border:none; padding:0; margin-bottom:4px; font-size:11.5px; font-weight:600; color:var(--puls); cursor:pointer;">
+                    ← Tilbage til hjem
+                </button>
                 <div style="font-size:11.5px; color:var(--espresso-muted);">Motivation uden pres</div>
                 <h2 class="font-display" style="font-size:28px; margin:1px 0 0;">240 POINT</h2>
             </div>
@@ -292,10 +330,31 @@
 
 @code {
     private string? consentFeedback;
+    private string? expandedDayCode;
+    private bool isUpdatingPlan;
 
     protected override void OnInitialized()
     {
         State.OnChange += HandleStateChanged;
+    }
+
+    private void ToggleWorkoutDetails(string dayCode)
+    {
+        expandedDayCode = expandedDayCode == dayCode ? null : dayCode;
+    }
+
+    private async Task HandleAcceptRestartAsync()
+    {
+        isUpdatingPlan = true;
+        await State.AcceptRestartWeekAsync();
+        isUpdatingPlan = false;
+    }
+
+    private async Task HandlePausePlanAsync()
+    {
+        isUpdatingPlan = true;
+        await State.PauseTheisPlanAsync();
+        isUpdatingPlan = false;
     }
 
     private async Task ToggleConsentAsync()
@@ -304,7 +363,7 @@
         var savedToDb = await State.SetTheisConsentAsync(next);
         consentFeedback = savedToDb
             ? "Gemt i MemberService (PostgreSQL) – tjek trænerdashboardet!"
-            : "Opdateret i demo-state (start MemberService på :5057 for DB-lagring).";
+            : "Opdateret i demo-state (MemberService ikke forbundet).";
     }
 
     private void HandleStateChanged() => _ = InvokeAsync(StateHasChanged);

@@ -7,18 +7,33 @@
 @inject NavigationManager Nav
 
 <div class="demo-topbar">
-    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
         <span class="font-display" style="font-size:16px; letter-spacing:0.04em; color:#FFFFFF;">
             <span style="color:var(--puls);">FITLIFE</span> DIGITAL · POC
         </span>
-        <span style="color:#A89C94;">|</span>
-        <span style="display:inline-flex; align-items:center; gap:5px;">
-            <span class="status-dot @(State.MemberServiceLive ? "live" : "sim")"></span>
-            MemberService: <strong>@(State.MemberServiceLive ? "Live (PostgreSQL :5057)" : "Offline fallback")</strong>
+        <span style="color:#6E625A;">|</span>
+        <span style="color:#B7ACA4; font-weight:600;">
+            @(State.IsRoutedViaGateway ? "API-Gateway" : "Lokal") (@State.LiveServicesCount/5):
         </span>
-        <span style="display:inline-flex; align-items:center; gap:5px;">
+        <span style="display:inline-flex; align-items:center; gap:4px;" title="IdentityService (JWT)">
             <span class="status-dot @(State.IdentityServiceLive ? "live" : "sim")"></span>
-            IdentityService: <strong>@(State.IdentityServiceLive ? "Live (:5255)" : "Dev-JWT klar")</strong>
+            Identity
+        </span>
+        <span style="display:inline-flex; align-items:center; gap:4px;" title="MemberService (PostgreSQL + 2012-adapter)">
+            <span class="status-dot @(State.MemberServiceLive ? "live" : "sim")"></span>
+            Member
+        </span>
+        <span style="display:inline-flex; align-items:center; gap:4px;" title="ActivityService (14-dages regel + RabbitMQ)">
+            <span class="status-dot @(State.ActivityServiceLive ? "live" : "sim")"></span>
+            Activity
+        </span>
+        <span style="display:inline-flex; align-items:center; gap:4px;" title="FollowUpService (RabbitMQ-consumer + skub)">
+            <span class="status-dot @(State.FollowUpServiceLive ? "live" : "sim")"></span>
+            FollowUp
+        </span>
+        <span style="display:inline-flex; align-items:center; gap:4px;" title="TrainingPlanService (PostgreSQL + pause/genstart)">
+            <span class="status-dot @(State.TrainingPlanServiceLive ? "live" : "sim")"></span>
+            TrainingPlan
         </span>
     </div>
 
